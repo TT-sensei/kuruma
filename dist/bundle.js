@@ -2245,105 +2245,16 @@ import * as THREE5 from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 // src/audio.ts
-var import_howler = __toESM(require_howler());
 var AudioManager = class {
-  bgmRace;
-  bgmShop;
-  sfx;
-  unlocked = false;
-  muted = false;
-  currentBgm = "none";
-  // Continuous WebAudio engine hum
-  engineCtx = null;
-  engineOsc = null;
-  engineGain = null;
-  engineRunning = false;
-  constructor() {
-    this.bgmRace = new import_howler.Howl({
-      src: ["assets/audio/bgm_race.mp3"],
-      loop: true,
-      volume: 0.34
-    });
-    this.bgmShop = new import_howler.Howl({
-      src: ["assets/audio/bgm_shop.mp3"],
-      loop: true,
-      volume: 0.36
-    });
-    this.sfx = {
-      correct: new import_howler.Howl({ src: ["assets/audio/sfx_correct.wav"], volume: 0.7 }),
-      wrong: new import_howler.Howl({ src: ["assets/audio/sfx_wrong.wav"], volume: 0.65 }),
-      boost: new import_howler.Howl({ src: ["assets/audio/sfx_boost.wav"], volume: 0.55 }),
-      buy: new import_howler.Howl({ src: ["assets/audio/sfx_buy.wav"], volume: 0.72 }),
-      lap: new import_howler.Howl({ src: ["assets/audio/sfx_lap.wav"], volume: 0.72 }),
-      click: new import_howler.Howl({ src: ["assets/audio/sfx_click.wav"], volume: 0.5 }),
-      countdown: new import_howler.Howl({ src: ["assets/audio/sfx_countdown.wav"], volume: 0.6 }),
-      go: new import_howler.Howl({ src: ["assets/audio/sfx_go.wav"], volume: 0.7 })
-    };
-  }
-  unlock() {
-    if (this.unlocked) return;
-    this.unlocked = true;
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC && !this.engineCtx) {
-        this.engineCtx = new AC();
-        const osc = this.engineCtx.createOscillator();
-        const filter = this.engineCtx.createBiquadFilter();
-        const gain = this.engineCtx.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.value = 68;
-        filter.type = "lowpass";
-        filter.frequency.value = 220;
-        gain.gain.value = 0;
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(this.engineCtx.destination);
-        osc.start();
-        this.engineOsc = osc;
-        this.engineGain = gain;
-      }
-      if (this.engineCtx && this.engineCtx.state === "suspended") {
-        this.engineCtx.resume().catch(() => {
-        });
-      }
-    } catch {
-    }
-  }
-  playBgm(mode) {
-    if (!this.unlocked) return;
-    if (this.currentBgm === mode) return;
-    this.currentBgm = mode;
-    this.bgmRace.stop();
-    this.bgmShop.stop();
-    if (mode === "race") {
-      this.bgmRace.play();
-    } else if (mode === "shop") {
-      this.bgmShop.play();
-    }
-  }
-  playSfx(key) {
-    if (!this.unlocked || this.muted) return;
-    this.sfx[key].play();
-  }
-  updateEngine(active, speedRatio) {
-    if (!this.unlocked || !this.engineCtx || !this.engineOsc || !this.engineGain) return;
-    const now = this.engineCtx.currentTime;
-    const targetGain = active && !this.muted ? 0.045 : 0;
-    const targetFreq = 62 + Math.max(0, Math.min(2, speedRatio)) * 95;
-    this.engineOsc.frequency.setTargetAtTime(targetFreq, now, 0.08);
-    this.engineGain.gain.setTargetAtTime(targetGain, now, 0.1);
-    this.engineRunning = active;
-  }
+  unlock() {}
+  playBgm(_mode) {}
+  playSfx(_key) {}
+  updateEngine(_active, _speedRatio) {}
   toggleMute() {
-    this.muted = !this.muted;
-    import_howler.Howler.mute(this.muted);
-    if (this.engineGain && this.engineCtx) {
-      this.engineGain.gain.setTargetAtTime(this.muted || !this.engineRunning ? 0 : 0.045, this.engineCtx.currentTime, 0.05);
-    }
-    return this.muted;
+    return true;
   }
   isMuted() {
-    return this.muted;
+    return true;
   }
 };
 
@@ -8895,7 +8806,6 @@ var GameUI = class {
   speedLinesCtx = this.speedLinesCanvas.getContext("2d");
   btnStart = document.getElementById("btn-start");
   btnOpenShop = document.getElementById("btn-open-shop");
-  btnMute = document.getElementById("btn-mute");
   btnExitRace = document.getElementById("btn-exit-race");
   titleCoins = document.getElementById("title-coins");
   titleRecord = document.getElementById("title-record");
@@ -8991,10 +8901,6 @@ var GameUI = class {
     this.slowmoCancelBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       this.onCancelSlowMoClick();
-    });
-    this.btnMute.addEventListener("click", () => {
-      const muted = this.onMuteClick();
-      this.btnMute.textContent = muted ? "\u{1F507}" : "\u{1F50A}";
     });
     this.btnBuyItem.addEventListener("click", () => {
       if (!this.selectedItemId || !this.lastShopVm) return;
