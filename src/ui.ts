@@ -29,7 +29,6 @@ export class GameUI {
 
   private btnStart = document.getElementById('btn-start') as HTMLButtonElement;
   private btnOpenShop = document.getElementById('btn-open-shop') as HTMLButtonElement;
-  private btnMute = document.getElementById('btn-mute') as HTMLButtonElement;
   private btnExitRace = document.getElementById('btn-exit-race') as HTMLButtonElement;
   private titleCoins = document.getElementById('title-coins')!;
   private titleRecord = document.getElementById('title-record')!;
@@ -106,7 +105,6 @@ export class GameUI {
   onResultShopClick: () => void = () => {};
   onResultTitleClick: () => void = () => {};
   onCancelSlowMoClick: () => void = () => {};
-  onMuteClick: () => boolean = () => false;
   onFilterChange: () => void = () => {};
   onBuyItem: (item: ShopItem) => void = () => {};
   onEquipItem: (item: ShopItem) => void = () => {};
@@ -124,11 +122,6 @@ export class GameUI {
     this.slowmoCancelBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       this.onCancelSlowMoClick();
-    });
-
-    this.btnMute.addEventListener('click', () => {
-      const muted = this.onMuteClick();
-      this.btnMute.textContent = muted ? '🔇' : '🔊';
     });
 
     this.btnBuyItem.addEventListener('click', () => {
